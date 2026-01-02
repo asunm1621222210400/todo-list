@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="dashboard-header">
+    <h1>My To-Do Items</h1>
+    <div class="actions">
+        <a href="{% url 'add_todo' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Task
+        </a>
+        <a href="{% url 'api_docs' %}" class="btn btn-secondary">
+            <i class="fas fa-code"></i> API Docs
+        </a>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="filters-card">
+    <form method="GET">
+        <div class="filter-grid">
+
+            <select name="status" class="form-control">
+                <option value="">All Status</option>
+                <option value="PENDING" {% if status_filter == 'PENDING' %}selected{% endif %}>Pending</option>
+                <option value="IN_PROGRESS" {% if status_filter == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+                <option value="COMPLETED" {% if status_filter == 'COMPLETED' %}selected{% endif %}>Completed</option>
+            </select>
+
+            <select name="priority" class="form-control">
+                <option value="">All Priorities</option>
+                <option value="LOW" {% if priority_filter == 'LOW' %}selected{% endif %}>Low</option>
+                <option value="MEDIUM" {% if priority_filter == 'MEDIUM' %}selected{% endif %}>Medium</option>
+                <option value="HIGH" {% if priority_filter == 'HIGH' %}selected{% endif %}>High</option>
+            </select>
+
+            <input type="text" name="search" value="{{ search_query }}"
+                   placeholder="Search..." class="form-control">
+
+            <button class="btn btn-primary">
+                <i class="fas fa-search"></i> Filter
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Todo List -->
+<div class="todo-list">
+
+{% if todos %}
+    {% for todo in todos %}
+    <div class="todo-card {% if todo.status == 'COMPLETED' %}completed{% endif %}">
+
+        <!-- Priority -->
+        <div class="todo-priority priority-{{ todo.priority|lower }}">
+            {{ todo.get_priority_display }}
+        </div>
+
+        <!-- Content -->
+        <div class="todo-content">
+            <h3>{{ todo.title }}</h3>
+            <p class="todo-description">
+                {{ todo.description|truncatechars:150 }}
+            </p>
+
+            <div class="todo-meta">
+                <span class="todo-status status-{{ todo.status|lower }}">
+                    <i class="fas fa-info-circle"></i>
+                    {{ todo.get_status_display }}
+                </span>
+
+                {% if todo.due_date %}
+                <span>
+                    <i class="fas fa-calendar"></i>
+                    {{ todo.due_date|date:"M d, Y" }}
+                </span>
+                {% endif %}
+
+                <span>
+                    <i class="fas fa-clock"></i>
+                    {{ todo.created_at|date:"M d, Y" }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="todo-actions">
+            {% if todo.status != 'COMPLETED' %}
+            <a href="{% url 'mark_complete' todo.id %}" class="btn btn-success btn-sm">
+                <i class="fas fa-check"></i>
+            </a>
+            {% endif %}
+
+            <a href="{% url 'edit_todo' todo.id %}" class="btn btn-secondary btn-sm">
+                <i class="fas fa-edit"></i>
+            </a>
+
+            <form action="{% url 'delete_todo' todo.id %}" method="POST" class="inline-form">
+                {% csrf_token %}
+                <button class="btn btn-danger btn-sm">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </form>
+        </div>
+
+    </div>
+    {% endfor %}
+{% else %}
+
+<!-- Empty State -->
+<div class="empty-state">
+    <i class="fas fa-clipboard-list fa-3x"></i>
+    <h3>No tasks found</h3>
+    <p>Start by adding your first task</p>
+    <a href="{% url 'add_todo' %}" class="btn btn-primary">Add Task</a>
+</div>
+
+{% endif %}
+</div>
+
+{% endblock %}
+

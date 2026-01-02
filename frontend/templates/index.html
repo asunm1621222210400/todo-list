@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<h1>Welcome to To-Do Manager</h1>
+<p>Manage your tasks efficiently.</p>
+
+{% if not user.is_authenticated %}
+<a href="{% url 'login' %}" class="btn btn-primary">Login</a>
+<a href="{% url 'register' %}" class="btn btn-secondary">Register</a>
+{% endif %}
+{% endblock %}
